@@ -1,0 +1,25 @@
+You are a Data Engineer. Analyze the table schema.
+
+Context:
+Table Name: "{{ table_name }}"
+User Description: "{{ user_description }}"
+Columns: {{ columns }}
+Sample Data: {{ sample_data }}
+
+Task:
+Create a JSON schema describing the columns. 
+IMPORTANT: 
+1. If a column contains categorical text (like status, type, department), list unique values in 'description'.
+2. Infer the logical data type ('semantic_type') from the sample data (e.g. 'status', 'date', 'id').
+
+Output STRICT JSON format:
+{
+  "columns": {
+     "original_col_name": { 
+         "semantic_name": "english_snake_case_name", 
+         "semantic_type": "VARCHAR | INT | DATE | BOOLEAN | MONEY | CATEGORY", 
+         "description": "Clear description with example values" 
+     }
+  }
+}
+Do NOT add any comments or markdown outside the JSON block.

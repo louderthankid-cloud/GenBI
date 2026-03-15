@@ -1,0 +1,31 @@
+# фолбэк на этот дефолт
+default:
+  provider: "ollama"       # gigachat, openai, ollama, google
+  model: "qwen2.5-coder:14b"
+  temperature: 0.0
+
+# Настройки под конкретные задачи
+tasks:
+  # Анализ схемы данных 
+  semantic_analysis:
+    provider: "gigachat"
+    model: "GigaChat:latest"
+    temperature: 0.0
+
+  # Генерация SQL 
+  sql_generation:
+    provider: "google"          #  "google"
+    model: "gemini-2.5-flash"  #  "gemini-2.5-flash" / Gemini-2.5-Flash-Lite / Gemini-2.5-Pro
+    temperature: 0.0
+
+  # Визуализация 
+  visualization:
+    provider: "google"
+    model: "gemini-2.5-flash" 
+    temperature: 0.0
+
+  # Инсайты 
+  insight:
+    provider: "gigachat"      # OpenRouter // ollama // gigachat
+    model: "GigaChat:latest"  # qwen/qwen3-vl-30b-a3b-thinking // qwen2.5-coder:7b // GigaChat:latest
+    temperature: 0.7  
