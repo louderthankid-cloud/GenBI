@@ -4,7 +4,7 @@ from typing import List, Optional, Literal, Dict, Any, Union
 
 class VizSchema(BaseModel):
     """
-    Универсальное описание намерения визуализации.
+    Универсальное описание визуализации
     """
 
     chart_type: Literal[
@@ -32,7 +32,7 @@ class VizSchema(BaseModel):
 
 class VizResult(BaseModel):
     """
-    Результат работы рендерера, готовый к отправке на фронт.
+    Результат работы рендерера, готовый к отправке на фронт
     """
 
     engine: str  # 'plotly', 'echarts', 'image'

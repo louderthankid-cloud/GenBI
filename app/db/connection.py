@@ -1,14 +1,23 @@
 from sqlalchemy import Engine, create_engine
-
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from app.core.config import settings
 
 
-def get_engine(db_url: str) -> Engine:
+def get_async_engine(db_url: str) -> AsyncEngine:
     """
-    GOAL: Создать настроенный пул подключений к БД.
+    аснхронный движок
+    """
+    return create_async_engine(
+        db_url,
+        pool_size=settings.POSTGRES_POOL_SIZE,
+        max_overflow=settings.POSTGRES_MAX_OVERFLOW,
+        pool_pre_ping=True,
+    )
 
-    INPUTS: db_url (str) - строка подключения.
-    OUTPUTS: sqlalchemy.Engine.
+
+def get_sync_engine(db_url: str) -> Engine:
+    """
+    синхронный движок для пандаса, так как он не работает с асинхронным
     """
     return create_engine(
         db_url,

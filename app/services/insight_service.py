@@ -5,7 +5,7 @@ from typing import Dict, Any, Optional
 from app.services.llm_client import submit_prompt
 
 
-def generate_insight(
+async def generate_insight(
     df: pd.DataFrame,
     user_question: str,
     semantic_schema: Optional[Dict[str, Any]] = None,
@@ -46,7 +46,7 @@ def generate_insight(
 
     # ллм
     try:
-        insight_text = submit_prompt(
+        insight_text = await submit_prompt(
             template_name="data_insight",
             context_vars={
                 "question": user_question,

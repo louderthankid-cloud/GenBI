@@ -1,7 +1,8 @@
 from sqlalchemy import Engine, text
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 
-def create_dashboard_tables(engine: Engine) -> None:
+async def create_dashboard_tables(engine: AsyncEngine) -> None:
     """
     Создает структуру таблиц для дашбордов, виджетов и исторических данных (снапшотов).
     """
@@ -24,17 +25,17 @@ def create_dashboard_tables(engine: Engine) -> None:
             dashboard_id UUID NOT NULL REFERENCES dashboards(id) ON DELETE CASCADE,
             title VARCHAR(255),
             
-            -- Логика получения данных
+            -- sql запрос
             sql_query TEXT NOT NULL,
             
-            -- Настройки визуализации
+            -- параметры контента виджета
             chart_type VARCHAR(50),   -- 'bar', 'line', 'metric'
             chart_config JSONB,       -- Цвета, оси, легенды
             
-            -- Текстовый вывод от AI
+            -- инсайт от ллм
             insight_text TEXT,
             
-            -- Расположение на сетке (x, y, w, h)
+            -- Расположение на сетке (x, y, w, h), пока не реализовано никак на фронте
             layout_config JSONB DEFAULT '{"x": 0, "y": 0, "w": 6, "h": 4}',
             
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -46,15 +47,15 @@ def create_dashboard_tables(engine: Engine) -> None:
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             widget_id UUID NOT NULL REFERENCES widgets(id) ON DELETE CASCADE,
             
-            data JSONB NOT NULL,      -- Сами строки данных
-            row_count INT,            -- Количество строк (для статистики)
-            execution_time_ms INT,    -- Сколько выполнялся запрос
+            data JSONB NOT NULL,     
+            row_count INT,            
+            execution_time_ms INT,    
             
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
         """,
     ]
 
-    with engine.begin() as conn:
+    async with engine.begin() as conn:
         for cmd in commands:
-            conn.execute(text(cmd))
+            await conn.execute(text(cmd))

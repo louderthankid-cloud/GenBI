@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     OLLAMA_BASE_URL: str = "http://localhost:11434"
 
     DATABASE_URL: str
+    ASYNC_DATABASE_URL: str
+    SYNC_DATABASE_URL: str  # для пандас
+
     SECRET_KEY: str = "sec"
     DEBUG_MODE: bool = True
 

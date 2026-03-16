@@ -1,11 +1,12 @@
 import json
 from sqlalchemy import Engine, text
+from sqlalchemy.ext.asyncio import AsyncEngine
 from typing import List, Dict, Any, Optional
 from uuid import uuid4
 from datetime import datetime
 
 
-def create_registry_table(engine: Engine) -> None:
+async def create_registry_table(engine: AsyncEngine) -> None:
     """
     Создать системную таблицу 'data_sources_registry', если она не существует.
 
@@ -25,12 +26,16 @@ def create_registry_table(engine: Engine) -> None:
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
     """
-    with engine.begin() as conn:
-        conn.execute(text(create_sql))
+    async with engine.begin() as conn:
+        await conn.execute(text(create_sql))
 
 
-def register_source(
-    engine: Engine, filename: str, table_name: str, source_type: str, description: str
+async def register_source(
+    engine: AsyncEngine,
+    filename: str,
+    table_name: str,
+    source_type: str,
+    description: str,
 ) -> str:
     """
     Создать запись о новом источнике данных.
@@ -43,8 +48,8 @@ def register_source(
     INSERT INTO data_sources_registry (id, original_filename, table_name_in_db, source_type, description, status)
     VALUES (:id, :filename, :table_name, :source_type, :description, 'PENDING')
     """
-    with engine.begin() as conn:
-        conn.execute(
+    async with engine.begin() as conn:
+        await conn.execute(
             text(sql),
             {
                 "id": source_id,
@@ -57,8 +62,8 @@ def register_source(
     return source_id
 
 
-def update_semantic_schema(
-    engine: Engine, source_id: str, schema_json: Dict[str, Any]
+async def update_semantic_schema(
+    engine: AsyncEngine, source_id: str, schema_json: Dict[str, Any]
 ) -> None:
     """
     Сохранить семантический анализ (паспорт таблицы).
@@ -71,12 +76,14 @@ def update_semantic_schema(
             SET semantic_schema = :schema 
             WHERE id = :id
             """
-    with engine.begin() as conn:
-        conn.execute(text(sql), {"schema": json.dumps(schema_json), "id": source_id})
+    async with engine.begin() as conn:
+        await conn.execute(
+            text(sql), {"schema": json.dumps(schema_json), "id": source_id}
+        )
 
 
-def update_status(
-    engine: Engine, source_id: str, status: str, error: Optional[str] = None
+async def update_status(
+    engine: AsyncEngine, source_id: str, status: str, error: Optional[str] = None
 ) -> None:
     """
     Обновить статус обработки.
@@ -89,12 +96,14 @@ def update_status(
             SET status = :status, error_message = :error 
             WHERE id = :id
             """
-    with engine.begin() as conn:
-        conn.execute(text(sql), {"status": status, "error": error, "id": source_id})
-        # conn.commit()
+    async with engine.begin() as conn:
+        await conn.execute(
+            text(sql), {"status": status, "error": error, "id": source_id}
+        )
+        # await conn.commit()
 
 
-def list_sources(engine: Engine) -> List[Dict[str, Any]]:
+async def list_sources(engine: AsyncEngine) -> List[Dict[str, Any]]:
     """
     Получить список всех источников.
 
@@ -102,6 +111,6 @@ def list_sources(engine: Engine) -> List[Dict[str, Any]]:
     OUTPUTS: List of dicts (all columns from registry).
     """
     sql = "SELECT * FROM data_sources_registry ORDER BY created_at DESC"
-    with engine.connect() as conn:
-        result = conn.execute(text(sql))
+    async with engine.connect() as conn:
+        result = await conn.execute(text(sql))
         return [dict(row._mapping) for row in result]

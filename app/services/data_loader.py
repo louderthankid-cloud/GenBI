@@ -1,16 +1,21 @@
 import os
 import traceback
+import asyncio
 from uuid import uuid4
 from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.ext.asyncio import AsyncEngine
 import pandas as pd
 from typing import Any, Dict, Union
+
+from app.db.connection import get_async_engine
 from ..db import registry
 from ..modules.factory import get_datasource_class
 from .semantic_analyzer import analyze_columns
+from ..core.config import settings
 
 
-def init_ingestion(
-    engine: Engine, filename: str, description: str, source_type: str = "csv"
+async def init_ingestion(
+    engine: AsyncEngine, filename: str, description: str, source_type: str = "csv"
 ) -> Dict[str, str]:
     """
     Единая точка входа для регистрации. Генерирует ID и Table Name.
@@ -24,14 +29,14 @@ def init_ingestion(
     table_name = f"raw_{clean_type}_{temp_id_part}"
 
     # Регистрация в базе
-    source_id = registry.register_source(
+    source_id = await registry.register_source(
         engine, filename, table_name, source_type, description
     )
 
     return {"id": source_id, "table_name": table_name}
 
 
-def process_data_task(
+async def process_data_task(
     db_url: str,
     source_id: str,
     table_name: str,
@@ -45,33 +50,43 @@ def process_data_task(
     INPUTS: db_url, source_id, table_name, source_type, source_input, user_description.
     OUTPUTS: None (Side effects in DB).
     """
-    local_engine = create_engine(db_url, pool_pre_ping=True)
+    local_sync_engine = create_engine(db_url, pool_pre_ping=True)
+    local_async_engine = get_async_engine(settings.ASYNC_DATABASE_URL)
 
     try:
         SourceClass = get_datasource_class(source_type)
         source = SourceClass()
 
-        registry.update_status(local_engine, source_id, "UPLOADING")
+        await registry.update_status(local_async_engine, source_id, "UPLOADING")
 
-        rows_count = 0
+        def load_pandas_data():
+            count = 0
+            for df_chunk in source.fetch_data(source_input):
+                df_chunk.to_sql(
+                    table_name, local_sync_engine, if_exists="append", index=False
+                )
+                count += len(df_chunk)
+            return count
 
-        for df_chunk in source.fetch_data(source_input):
-            df_chunk.to_sql(table_name, local_engine, if_exists="append", index=False)
-            rows_count += len(df_chunk)
+        rows_count = await asyncio.to_thread(load_pandas_data)
 
         print(f"Uploaded {rows_count} rows to {table_name}")
-        registry.update_status(local_engine, source_id, "ANALYZING")
+        await registry.update_status(local_async_engine, source_id, "ANALYZING")
 
-        sample = pd.read_sql(f"SELECT * FROM {table_name} LIMIT 5", local_engine)
-        schema = analyze_columns(sample, user_description)
-        registry.update_semantic_schema(local_engine, source_id, schema)
+        def fetch_sample():
+            return pd.read_sql(f"SELECT * FROM {table_name} LIMIT 5", local_sync_engine)
 
-        registry.update_status(local_engine, source_id, "READY")
+        sample = await asyncio.to_thread(fetch_sample)
+
+        schema = await analyze_columns(sample, user_description)
+
+        await registry.update_semantic_schema(local_async_engine, source_id, schema)
+        await registry.update_status(local_async_engine, source_id, "READY")
 
     except Exception as e:
         print(f"Error processing source {source_id}: {e}")
         print(traceback.format_exc())
-        registry.update_status(local_engine, source_id, "ERROR", str(e))
+        await registry.update_status(local_async_engine, source_id, "ERROR", str(e))
 
     finally:
         if (
@@ -80,9 +95,10 @@ def process_data_task(
             and os.path.exists(source_input)
         ):
             try:
-                os.remove(source_input)
+                await asyncio.to_thread(os.remove, source_input)
                 print(f"Deleted temp file: {source_input}")
             except OSError as e:
                 print(f"Error deleting temp file: {e}")
 
-        local_engine.dispose()
+        local_sync_engine.dispose()
+        await local_async_engine.dispose()

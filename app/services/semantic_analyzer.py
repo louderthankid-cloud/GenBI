@@ -4,7 +4,9 @@ from typing import Dict, Any
 from .llm_client import submit_prompt
 
 
-def analyze_columns(df_head: pd.DataFrame, user_description: str) -> Dict[str, Any]:
+async def analyze_columns(
+    df_head: pd.DataFrame, user_description: str
+) -> Dict[str, Any]:
     """
     Превратить технические имена колонок в бизнес-описание JSON.
 
@@ -15,7 +17,7 @@ def analyze_columns(df_head: pd.DataFrame, user_description: str) -> Dict[str, A
     columns = list(df_head.columns)
     sample_data = df_head.to_dict(orient="records")[:3]
 
-    raw_response = submit_prompt(
+    raw_response = await submit_prompt(
         template_name="semantic_schema",
         context_vars={
             "user_description": user_description,

@@ -2,8 +2,9 @@ import time
 from typing import Dict, Any, Optional
 from tenacity import retry, stop_after_attempt, wait_exponential
 import json
-
+from fastapi.concurrency import run_in_threadpool
 from langchain_core.messages import SystemMessage, HumanMessage
+
 from app.llm.llm_factory import get_llm
 from app.services.prompt_manager import render_prompt
 from app.core.llm_logger import log_llm_interaction
@@ -13,7 +14,12 @@ from ..core.config import settings
 # from ..llm.backup.factory import get_llm_provider
 
 
-def submit_prompt(
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=2, max=10),
+    reraise=True,
+)
+async def submit_prompt(
     template_name: str,
     context_vars: dict,
     task_name: str,
@@ -41,8 +47,8 @@ def submit_prompt(
     try:
         model_name = getattr(llm, "model_name", getattr(llm, "model", "Unknown Model"))
         print(f"--- [DEBUG] Task: {task_name} | Model: {model_name} ---")
-        response = llm.invoke(messages)
-        print("--- [DEBUG] LLM Response received! ---")
+        response = await llm.ainvoke(messages)
+        print("--- [DEBUG] LLM Response received ---")
         content = response.content
         return content
 
@@ -52,7 +58,13 @@ def submit_prompt(
         raise e
 
     finally:
-        log_llm_interaction(full_prompt_text, user_message or "", content, start_time)
+        await run_in_threadpool(
+            log_llm_interaction,
+            full_prompt_text,
+            user_message or "",
+            content,
+            start_time,
+        )
 
 
 """

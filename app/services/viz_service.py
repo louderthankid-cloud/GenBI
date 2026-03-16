@@ -9,7 +9,9 @@ from app.services.llm_client import submit_prompt
 from app.schemas.viz import VizSchema
 
 
-def generate_visualization(df: pd.DataFrame, user_question: str) -> Dict[str, Any]:
+async def generate_visualization(
+    df: pd.DataFrame, user_question: str
+) -> Dict[str, Any]:
     """
     генерим конфиг
     """
@@ -20,7 +22,7 @@ def generate_visualization(df: pd.DataFrame, user_question: str) -> Dict[str, An
 
     # Запрос
     try:
-        raw_response = submit_prompt(
+        raw_response = await submit_prompt(
             template_name="chart_config",
             context_vars={"question": user_question, "data_sample": sample_data},
             task_name="visualization",

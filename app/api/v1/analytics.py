@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import Engine, text
+from sqlalchemy.ext.asyncio import AsyncEngine
 import pandas as pd
 import numpy as np
 import json
@@ -16,22 +18,25 @@ router = APIRouter()
 
 @router.post("/ask", response_model=QuestionResponse)
 async def ask_question(
-    request: QuestionRequest, engine: Engine = Depends(get_db_engine)
+    request: QuestionRequest, engine: AsyncEngine = Depends(get_db_engine)
 ):
     """
-    Эндпоинт для вопросов к данным.
+    Эндпоинт для вопросов пользователя
 
     INPUTS: request (question), engine.
     OUTPUTS: QuestionResponse.
     """
     try:
         # Генерируем SQL запрос на основе вопроса
-        sql_query = sql_generator.generate_sql_query(engine, request.question)
+        sql_query = await sql_generator.generate_sql_query(engine, request.question)
 
-        with engine.connect() as conn:
-            df = pd.read_sql(sql_query, conn)
+        async with engine.connect() as conn:
 
-        # Превращаем в список словарей для ответа JSON
+            def _fetch_data(sync_conn):
+                return pd.read_sql(sql_query, sync_conn)
+
+            df = await conn.run_sync(_fetch_data)
+
         data_records = []
         df_clean = pd.DataFrame()
         if request.include_data:
@@ -43,7 +48,7 @@ async def ask_question(
         chart_result = None
         if request.include_chart and not df.empty:
             # Можно прокинуть request.render_engine, если viz_service это поддерживает
-            viz_result = viz_service.generate_visualization(df, request.question)
+            viz_result = await viz_service.generate_visualization(df, request.question)
             chart_result = viz_result.get("config")
 
         print("viz_result:", viz_result)
@@ -51,7 +56,7 @@ async def ask_question(
         insight_text = None
         if request.include_insight and not df.empty:
             # сейчас ищется по всем источникам, потому можно будет переделать
-            all_sources = registry.list_sources(engine)
+            all_sources = await registry.list_sources(engine)
             combined_schema = {"columns": {}}
 
             for source in all_sources:
@@ -64,7 +69,7 @@ async def ask_question(
                         combined_schema["columns"].update(cols)
 
             # Генерация текста
-            insight_text = insight_service.generate_insight(
+            insight_text = await insight_service.generate_insight(
                 df=df, user_question=request.question, semantic_schema=combined_schema
             )
 

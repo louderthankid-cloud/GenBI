@@ -12,8 +12,8 @@ from .db.dashboard_schema import create_dashboard_tables
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     engine = get_db_engine()
-    create_registry_table(engine)
-    create_dashboard_tables(engine)
+    await create_registry_table(engine)
+    await create_dashboard_tables(engine)
     yield
 
 

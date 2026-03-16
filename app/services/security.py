@@ -1,5 +1,3 @@
-import sqlparse
-from sqlparse.sql import Statement, IdentifierList, Identifier
 import sqlglot
 from sqlglot import exp
 from typing import List, Optional
@@ -21,7 +19,7 @@ def validate_and_format_sql(sql: str, allowed_tables: List[str]) -> str:
     allowed_set = {t.lower() for t in allowed_tables}
 
     cte_names = set()
-    # Ищем все определения CTE в запросе
+    # все определения CTE в запросе
     for cte in parsed.find_all(exp.CTE):
         if cte.alias:
             cte_names.add(cte.alias.lower())

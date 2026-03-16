@@ -25,11 +25,12 @@ npm run dev --host
 тест запрос на аналитику:
 Show me the daily revenue trend for each Product Category individually. I want to see how sales perform over time. Use table_name_in_db as table name, dont use semantic names.
 
+Сырой дамп платежей из биллинг API. ts_epoch - время транзакции. val_str - сумма. st_cd- статус(что означает?). geo_reg_cd - региона. src_utm -  канал. is_actv - активен ли юзер.
+
 сделать асинхронно всё, а именно запись в бд (sqlalchemy.Engine) и обращения к нейронке (llm.invoke). process_data_task посмотреть на эффективность. сырые данные отдельно выносить
 в llm_client.py настроить max_retries, чтобы не возникала просто ошибка в случае, когда упёрлись в лимиты квоты
 сделать ClickHouse для сырых данных (raw_data), а остальное оставить в постгрес
 
-как асинхронно:
-asyncpg для sqlalchemy, для пандас через df = await run_in_threadpool(sync_read_db, sql_query, settings.SYNC_DATABASE_URL)
+асинхронность норм вышла, работает
 
-добавить хэши везде для безопасности данных(пофиг пока), главное - для того, чтобы норм работало добавление источников и не добавлялись дубликаты 
+добавить хэши везде для безопасности данных(пофиг пока), главное - для того, чтобы норм работало добавление источников и не добавлялись дубликаты (потом)
