@@ -1,7 +1,7 @@
 from fastapi import UploadFile
 from .base import BaseDataSource
 import pandas as pd
-from typing import Any, Dict, Iterator, Union, List
+from typing import Any, Iterator, Union
 import requests
 
 
@@ -12,7 +12,7 @@ class ApiSource(BaseDataSource):  # не уверен пока, как лучш�
 
     def fetch_data(
         self,
-        source_input: Union[str, UploadFile, Dict[str, Any]],
+        source_input: Union[str, UploadFile, dict[str, Any]],
         chunk_size: int = 5000,
     ) -> Iterator[pd.DataFrame]:
         """

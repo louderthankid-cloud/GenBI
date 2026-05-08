@@ -1,6 +1,6 @@
 import json
 import pandas as pd
-from typing import Dict, Any
+from typing import Any
 import re
 
 from pydantic_core import ValidationError
@@ -11,7 +11,7 @@ from app.schemas.viz import VizSchema
 
 async def generate_visualization(
     df: pd.DataFrame, user_question: str
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     генерим конфиг
     """

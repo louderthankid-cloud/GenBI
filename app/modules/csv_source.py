@@ -1,5 +1,5 @@
 import re
-from typing import Dict, Iterator, Union, Any
+from typing import Iterator, Union, Any
 from .base import BaseDataSource
 import pandas as pd
 from fastapi import UploadFile
@@ -13,7 +13,7 @@ class CsvSource(BaseDataSource):
 
     def fetch_data(
         self,
-        source_input: Union[str, UploadFile, Dict[str, Any]],
+        source_input: Union[str, UploadFile, dict[str, Any]],
         chunk_size: int = 5000,
     ) -> Iterator[pd.DataFrame]:
         """

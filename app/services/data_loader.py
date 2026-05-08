@@ -5,7 +5,7 @@ from uuid import uuid4
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 import pandas as pd
-from typing import Any, Dict, Union
+from typing import Any, Union
 
 from app.db.connection import get_async_engine
 from ..db import registry
@@ -16,7 +16,7 @@ from ..core.config import settings
 
 async def init_ingestion(
     engine: AsyncEngine, filename: str, description: str, source_type: str = "csv"
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """
     Единая точка входа для регистрации. Генерирует ID и Table Name.
 
@@ -41,7 +41,7 @@ async def process_data_task(
     source_id: str,
     table_name: str,
     source_type: str,
-    source_input: Union[str, Dict[str, Any]],
+    source_input: Union[str, dict[str, Any]],
     user_description: str,
 ):
     """

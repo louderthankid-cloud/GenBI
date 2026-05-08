@@ -4,7 +4,6 @@ default:
   model: "qwen2.5-coder:14b"
   temperature: 0.0
 
-# Настройки под конкретные задачи
 tasks:
   # Анализ схемы данных 
   semantic_analysis:
@@ -15,7 +14,7 @@ tasks:
   # Генерация SQL 
   sql_generation:
     provider: "google"          #  "google"
-    model: "gemini-2.5-flash"  #  "gemini-2.5-flash" / Gemini-2.5-Flash-Lite / Gemini-2.5-Pro
+    model: "gemini-2.5-flash"  #  "gemini-2.5-flash" / gemini-2.5-flash-lite / gemini-3-flash-preview / gemini-3.1-flash-lite-preview / gemma-3-27b-it
     temperature: 0.0
 
   # Визуализация 
@@ -29,3 +28,15 @@ tasks:
     provider: "gigachat"      # OpenRouter // ollama // gigachat
     model: "GigaChat:latest"  # qwen/qwen3-vl-30b-a3b-thinking // qwen2.5-coder:7b // GigaChat:latest
     temperature: 0.7  
+  
+  # elt модельки
+  scout:
+    provider: "google"
+    model: "gemini-3.1-flash-lite-preview"
+    temperature: 0.2
+    max_iterations: 20      
+
+  coder:
+    provider: "google"
+    model: "gemini-2.5-flash"
+    temperature: 0.1

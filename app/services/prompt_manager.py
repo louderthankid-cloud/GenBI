@@ -7,7 +7,7 @@ TEMPLATE_DIR = Path(__file__).parent.parent / "prompts" / "templates"
 
 def render_prompt(template_name: str, **kwargs) -> str:
     """
-    Загружает Jinja2 шаблон и рендерит его с переданными переменными.
+    рендер с жинжа шаблона
     """
     template_path = TEMPLATE_DIR / f"{template_name}.j2"
 

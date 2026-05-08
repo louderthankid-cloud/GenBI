@@ -1,12 +1,11 @@
 import sqlglot
 from sqlglot import exp
-from typing import List, Optional
 import re
 
 
-def validate_and_format_sql(sql: str, allowed_tables: List[str]) -> str:
+def validate_and_format_sql(sql: str, allowed_tables: list[str]) -> str:
     """
-    Валидация SQL.
+    валидация SQL.
     """
     try:
         parsed = sqlglot.parse_one(sql, read="postgres")

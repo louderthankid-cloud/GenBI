@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from fastapi import UploadFile
 import pandas as pd
-from typing import Any, Dict, Iterator, Union
+from typing import Any, Iterator, Union
 
 
 class BaseDataSource(ABC):
@@ -12,7 +12,7 @@ class BaseDataSource(ABC):
     @abstractmethod
     def fetch_data(
         self,
-        source_input: Union[str, UploadFile, Dict[str, Any]],
+        source_input: Union[str, UploadFile, dict[str, Any]],
         chunk_size: int = 5000,
     ) -> Iterator[pd.DataFrame]:
         """

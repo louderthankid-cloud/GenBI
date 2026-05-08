@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import Engine, text
 from sqlalchemy.ext.asyncio import AsyncEngine
-from typing import List
 import json
 import pandas as pd
 import numpy as np
@@ -19,7 +18,7 @@ from ...schemas.dashboard import (
 router = APIRouter()
 
 
-@router.get("/", response_model=List[DashboardSummary])
+@router.get("/", response_model=list[DashboardSummary])
 async def list_dashboards(engine: AsyncEngine = Depends(get_db_engine)):
     """список всех дашбордов"""
     async with engine.connect() as conn:

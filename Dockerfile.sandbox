@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+
+RUN useradd -m -s /bin/bash sandbox_user
+WORKDIR /app
+
+COPY sandbox-requirements.txt .
+RUN pip install --no-cache-dir -r sandbox-requirements.txt
+
+USER sandbox_user
+
+CMD ["python", "-"]

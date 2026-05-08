@@ -1,7 +1,7 @@
 import json
 from sqlalchemy import Engine, text
 from sqlalchemy.ext.asyncio import AsyncEngine
-from typing import List, Dict, Any, Optional
+from typing import Any
 from uuid import uuid4
 from datetime import datetime
 
@@ -63,7 +63,7 @@ async def register_source(
 
 
 async def update_semantic_schema(
-    engine: AsyncEngine, source_id: str, schema_json: Dict[str, Any]
+    engine: AsyncEngine, source_id: str, schema_json: dict[str, Any]
 ) -> None:
     """
     Сохранить семантический анализ (паспорт таблицы).
@@ -83,7 +83,7 @@ async def update_semantic_schema(
 
 
 async def update_status(
-    engine: AsyncEngine, source_id: str, status: str, error: Optional[str] = None
+    engine: AsyncEngine, source_id: str, status: str, error: str | None
 ) -> None:
     """
     Обновить статус обработки.
@@ -103,7 +103,7 @@ async def update_status(
         # await conn.commit()
 
 
-async def list_sources(engine: AsyncEngine) -> List[Dict[str, Any]]:
+async def list_sources(engine: AsyncEngine) -> list[dict[str, Any]]:
     """
     Получить список всех источников.
 

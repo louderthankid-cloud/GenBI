@@ -1,10 +1,9 @@
-from typing import Type
 from .base import BaseDataSource
 from .csv_source import CsvSource
 from .api_source import ApiSource
 
 
-def get_datasource_class(source_type: str) -> Type[BaseDataSource]:
+def get_datasource_class(source_type: str) -> type[BaseDataSource]:
     """
     Возвращает класс источника данных по строковому идентификатору.
     """

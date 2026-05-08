@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
+from typing import Any
 from uuid import UUID
 from datetime import datetime
 
@@ -7,7 +7,7 @@ from datetime import datetime
 # входные данные
 class DashboardCreate(BaseModel):
     title: str
-    description: Optional[str] = None
+    description: str | None
 
 
 class WidgetCreate(BaseModel):
@@ -15,18 +15,18 @@ class WidgetCreate(BaseModel):
     title: str
     sql_query: str
     chart_type: str
-    chart_config: Dict[str, Any]
-    insight_text: Optional[str] = None
+    chart_config: dict[str, Any]
+    insight_text: str | None
 
     # Сами данные для сохранения в первый снапшот
-    data: List[Dict[str, Any]]
+    data: list[dict[str, Any]]
 
 
 # выходные данные
 
 
 class WidgetSnapshotResponse(BaseModel):
-    data: List[Dict[str, Any]]
+    data: list[dict[str, Any]]
     created_at: datetime
 
 
@@ -34,24 +34,24 @@ class WidgetResponse(BaseModel):
     id: UUID
     title: str
     chart_type: str
-    chart_config: Dict[str, Any]
-    insight_text: Optional[str]
-    layout_config: Optional[Dict[str, Any]]
+    chart_config: dict[str, Any]
+    insight_text: str | None
+    layout_config: dict[str, Any] | None
     # Возвращаем последний снапшот сразу
-    last_snapshot: Optional[WidgetSnapshotResponse] = None
+    last_snapshot: WidgetSnapshotResponse | None
 
 
 # упрощённая
 class DashboardSummary(BaseModel):
     id: UUID
     title: str
-    description: Optional[str]
+    description: str | None
     created_at: datetime
 
 
 class DashboardResponse(BaseModel):
     id: UUID
     title: str
-    description: Optional[str]
-    widgets: List[WidgetResponse] = []
+    description: str | None
+    widgets: list[WidgetResponse] = []
     created_at: datetime

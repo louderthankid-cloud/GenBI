@@ -1,0 +1,97 @@
+{
+    "sources": {
+        "5fa9a507-2e9a-4e47-858b-788d9ac4e879": {
+            "id": "5fa9a507-2e9a-4e47-858b-788d9ac4e879",
+            "description": "\n    Fetch the historical daily weather for London for the past 14 days from the Open-Meteo API: https://api.open-meteo.com/v1/forecast?latitude=51.5085&longitude=-0.1257&past_days=14&daily=temperature_2m_max,precipitation_sum. The API returns arrays of data (time, temperatures, precipitation) inside the 'daily' object. You MUST iterate through these arrays simultaneously (e.g., using Python's zip) to create a list of dictionaries, where each dictionary represents a single day with its date, max temperature, and precipitation.\n    ",
+            "extract_code_python": "import requests\n\ndef extract_data():\n    \"\"\"\n    Fetches historical daily weather data for London from the Open-Meteo API\n    for the past 14 days. It processes the columnar data into a list of\n    dictionaries, where each dictionary represents a single day's weather.\n\n    The function adheres to the pagination rules by implementing a while loop\n    and exit conditions, but effectively runs only once as the API does not\n    require pagination for the requested data range.\n\n    Returns:\n        dict: A dictionary with a single key 'london_weather_daily' containing\n              a list of dictionaries, each representing a day's weather data.\n              Example:\n              {\n                  \"london_weather_daily\": [\n                      {\"date\": \"2023-01-01\", \"max_temp\": 10.5, \"precipitation\": 2.1},\n                      {\"date\": \"2023-01-02\", \"max_temp\": 8.2, \"precipitation\": 0.0},\n                      ...\n                  ]\n              }\n    \"\"\"\n    all_data = []\n    \n    # API Endpoint for London historical daily weather (past 14 days)\n    url = \"https://api.open-meteo.com/v1/forecast?latitude=51.5085&longitude=-0.1257&past_days=14&daily=temperature_2m_max,precipitation_sum\"\n    \n    page_counter = 0\n    MAX_PAGES_SAFETY_LIMIT = 50 # Safety limit to prevent infinite loops, as per rule 6\n\n    # Implement a while loop for pagination, as mandated by the rules.\n    # However, based on the Scout Report, this API does not require pagination\n    # for the requested data, so the loop will effectively run only once.\n    while True:\n        page_counter += 1\n        \n        # Exit condition 1: Safety limit reached\n        if page_counter > MAX_PAGES_SAFETY_LIMIT:\n            print(f\"Safety limit of {MAX_PAGES_SAFETY_LIMIT} pages reached. Breaking loop.\")\n            break\n\n        try:\n            response = requests.get(url)\n            \n            # Exit condition 2: HTTP status is not 200\n            if response.status_code != 200:\n                print(f\"API request failed with status code: {response.status_code}. Breaking loop.\")\n                break\n            \n            data = response.json()\n        except requests.exceptions.RequestException as e:\n            print(f\"API request failed due to network or request error: {e}. Breaking loop.\")\n            break\n\n        # Extract the 'daily' object which contains the columnar data\n        daily_data = data.get('daily')\n        if not daily_data:\n            print(\"No 'daily' data found in the API response. Breaking loop.\")\n            break\n\n        # Extract individual arrays from the 'daily' object\n        times = daily_data.get('time', [])\n        max_temps = daily_data.get('temperature_2m_max', [])\n        precipitations = daily_data.get('precipitation_sum', [])\n\n        # Exit condition 3: The returned data list (for the current page) is empty\n        # This checks if any of the essential arrays are empty, which would result\n        # in an empty list of dictionaries for the current page.\n        if not times or not max_temps or not precipitations or len(times) == 0:\n            print(\"One or more daily data arrays are empty or have zero length. Breaking loop.\")\n            break\n\n        # Iterate through the arrays simultaneously using zip to create a list of dictionaries\n        current_page_items = [\n            {\n                \"date\": date,\n                \"max_temp\": temp,\n                \"precipitation\": precip\n            }\n            for date, temp, precip in zip(times, max_temps, precipitations)\n        ]\n\n        all_data.extend(current_page_items)\n\n        # Exit condition 4: The next page pointer is null (or no pagination required)\n        # As per the Scout Report, \"No pagination required.\" for this API.\n        # The entire 14-day dataset is returned in a single response.\n        # Therefore, we break the loop after the first successful data fetch.\n        print(\"Scout Report indicates no pagination required. Breaking loop after first fetch.\")\n        break \n        \n    return {\"london_weather_daily\": all_data}",
+            "transform_code_sql": "CREATE TABLE clean_dim_date AS\nSELECT DISTINCT\n    date AS date_key,\n    date AS full_date,\n    CAST(strftime('%Y', date) AS INTEGER) AS year,\n    CAST(strftime('%m', date) AS INTEGER) AS month,\n    CAST(strftime('%d', date) AS INTEGER) AS day,\n    CAST(strftime('%w', date) AS INTEGER) AS day_of_week, -- 0=Sunday, 1=Monday, ..., 6=Saturday\n    CASE CAST(strftime('%w', date) AS INTEGER)\n        WHEN 0 THEN 'Sunday'\n        WHEN 1 THEN 'Monday'\n        WHEN 2 THEN 'Tuesday'\n        WHEN 3 THEN 'Wednesday'\n        WHEN 4 THEN 'Thursday'\n        WHEN 5 THEN 'Friday'\n        WHEN 6 THEN 'Saturday'\n    END AS day_name,\n    CASE CAST(strftime('%m', date) AS INTEGER)\n        WHEN 1 THEN 'January'\n        WHEN 2 THEN 'February'\n        WHEN 3 THEN 'March'\n        WHEN 4 THEN 'April'\n        WHEN 5 THEN 'May'\n        WHEN 6 THEN 'June'\n        WHEN 7 THEN 'July'\n        WHEN 8 THEN 'August'\n        WHEN 9 THEN 'September'\n        WHEN 10 THEN 'October'\n        WHEN 11 THEN 'November'\n        WHEN 12 THEN 'December'\n    END AS month_name,\n    CAST(strftime('%Q', date) AS INTEGER) AS quarter\nFROM src_5fa9a5_london_weather_daily\nWHERE date IS NOT NULL;\n\nCREATE TABLE clean_fact_london_daily_weather AS\nSELECT\n    date AS date_key,\n    CAST(max_temp AS REAL) AS max_temperature_celsius,\n    CAST(precipitation AS REAL) AS precipitation_mm\nFROM src_5fa9a5_london_weather_daily\nWHERE date IS NOT NULL;",
+            "status": "READY",
+            "error_message": null,
+            "created_at": "2026-05-06T05:27:41.038986"
+        }
+    },
+    "source_tables": {
+        "0922c77d-df65-4215-b62f-9fb432319c91": {
+            "id": "0922c77d-df65-4215-b62f-9fb432319c91",
+            "source_id": "5fa9a507-2e9a-4e47-858b-788d9ac4e879",
+            "original_name": "date",
+            "db_table_name": "clean_dim_date",
+            "semantic_schema": {
+                "columns": {
+                    "date_key": {
+                        "semantic_name": "date_key",
+                        "semantic_type": "DATE",
+                        "description": "Unique identifier for each date, formatted as YYYY-MM-DD"
+                    },
+                    "full_date": {
+                        "semantic_name": "full_date",
+                        "semantic_type": "DATE",
+                        "description": "Full date representation including year, month, and day"
+                    },
+                    "year": {
+                        "semantic_name": "year",
+                        "semantic_type": "INT",
+                        "description": "Year component of full date"
+                    },
+                    "month": {
+                        "semantic_name": "month",
+                        "semantic_type": "INT",
+                        "description": "Month component of full date"
+                    },
+                    "day": {
+                        "semantic_name": "day",
+                        "semantic_type": "INT",
+                        "description": "Day component of full date"
+                    },
+                    "day_of_week": {
+                        "semantic_name": "day_of_week",
+                        "semantic_type": "INT",
+                        "description": "Day number of week (1-7)"
+                    },
+                    "day_name": {
+                        "semantic_name": "day_name",
+                        "semantic_type": "VARCHAR",
+                        "description": "Name of the day of the week"
+                    },
+                    "month_name": {
+                        "semantic_name": "month_name",
+                        "semantic_type": "VARCHAR",
+                        "description": "Name of the month"
+                    },
+                    "quarter": {
+                        "semantic_name": "quarter",
+                        "semantic_type": "VARCHAR",
+                        "description": "Quarter of the year (e.g., Q1, Q2, etc.)"
+                    }
+                }
+            },
+            "row_count": 21
+        },
+        "8a641f1c-6505-41df-9b90-b30fccdc8c21": {
+            "id": "8a641f1c-6505-41df-9b90-b30fccdc8c21",
+            "source_id": "5fa9a507-2e9a-4e47-858b-788d9ac4e879",
+            "original_name": "london_daily_weather",
+            "db_table_name": "clean_fact_london_daily_weather",
+            "semantic_schema": {
+                "columns": {
+                    "date_key": {
+                        "semantic_name": "date",
+                        "semantic_type": "DATE",
+                        "description": "Date key representing the day, e.g., '2026-04-22'"
+                    },
+                    "max_temperature_celsius": {
+                        "semantic_name": "maximum_temperature",
+                        "semantic_type": "FLOAT",
+                        "description": "Maximum temperature recorded on that day in celsius, e.g., 16.2"
+                    },
+                    "precipitation_mm": {
+                        "semantic_name": "precipitation_amount",
+                        "semantic_type": "FLOAT",
+                        "description": "Precipitation amount in millimeters, e.g., 0.0"
+                    }
+                }
+            },
+            "row_count": 21
+        }
+    }
+}

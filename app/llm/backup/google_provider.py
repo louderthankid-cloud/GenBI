@@ -5,7 +5,7 @@ from typing import Optional
 from google import genai
 from google.genai import types
 
-from .backup.base import BaseLLMProvider
+from backup.base import BaseLLMProvider
 
 logger = logging.getLogger(__name__)
 
@@ -14,9 +14,9 @@ class GoogleProvider(BaseLLMProvider):
     def __init__(
         self,
         api_key: str,
-        vertexai: bool = False,
-        project: Optional[str] = None,
-        location: Optional[str] = None,
+        vertexai: bool,
+        project: str | None,
+        location: str | None,
     ):
         client_kwargs = {"api_key": api_key}
         if vertexai:

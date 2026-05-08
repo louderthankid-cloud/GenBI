@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 class SourceResponse(BaseModel):
@@ -13,10 +13,10 @@ class SourceResponse(BaseModel):
     table_name_in_db: str
     source_type: str
     status: str  # 'PENDING', 'READY', 'ERROR'
-    description: Optional[str] = None
+    description: str | None
     created_at: datetime
-    semantic_schema: Optional[Dict[str, Any]] = None
-    error_message: Optional[str] = None  # Если статус ERROR
+    semantic_schema: dict[str, Any] | None
+    error_message: str | None  # Если статус ERROR
 
     class Config:
         from_attributes = True

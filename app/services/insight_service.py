@@ -1,6 +1,6 @@
 import pandas as pd
 import json
-from typing import Dict, Any, Optional
+from typing import Any
 
 from app.services.llm_client import submit_prompt
 
@@ -8,7 +8,7 @@ from app.services.llm_client import submit_prompt
 async def generate_insight(
     df: pd.DataFrame,
     user_question: str,
-    semantic_schema: Optional[Dict[str, Any]] = None,
+    semantic_schema: dict[str, Any] | None,
 ) -> str:
     """
     Генерирует текстовый аналитический инсайт на основе данных SQL-запроса.

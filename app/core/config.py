@@ -1,5 +1,4 @@
 from pydantic_settings import BaseSettings
-from typing import Optional
 
 
 class Settings(BaseSettings):
@@ -8,10 +7,10 @@ class Settings(BaseSettings):
     python -m app.main
     """
 
-    OPENAI_API_KEY: Optional[str] = None
-    GEMINI_API_KEY: Optional[str] = None
-    OPENROUTER_API_KEY: Optional[str] = None
-    GIGACHAT_CREDENTIALS: Optional[str] = None
+    OPENAI_API_KEY: str | None
+    GEMINI_API_KEY: str | None
+    OPENROUTER_API_KEY: str | None
+    GIGACHAT_CREDENTIALS: str | None
     OLLAMA_BASE_URL: str = "http://localhost:11434"
 
     DATABASE_URL: str

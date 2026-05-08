@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional, Literal, Dict, Any, Union
+from typing import Literal, Any
 
 
 class VizSchema(BaseModel):
@@ -12,29 +12,29 @@ class VizSchema(BaseModel):
     ]
     title: str
 
-    x_axis: Optional[str] = Field(
+    x_axis: str | None = Field(
         default=None,
         description="Name of the column for the X axis (optional for metrics/stats)",
     )
 
-    y_axis: Optional[Union[str, List[str]]] = Field(
+    y_axis: str | list[str] | None = Field(
         default=None, description="Name of the column(s) for the Y axis"
     )
 
-    color_by: Optional[str] = None
+    color_by: str | None
 
-    size_by: Optional[str] = None
+    size_by: str | None
 
     barmode: Literal["group", "stack", "overlay", "relative"] = "group"
 
-    reasoning: Optional[str] = None
+    reasoning: str | None
 
 
 class VizResult(BaseModel):
     """
-    Результат работы рендерера, готовый к отправке на фронт
+    Результат работы рендерера
     """
 
     engine: str  # 'plotly', 'echarts', 'image'
-    config: Dict[str, Any]  # Сам JSON конфиг
-    error: Optional[str] = None
+    config: dict[str, Any]  # Сам JSON конфиг
+    error: str | None

@@ -1,6 +1,6 @@
 import yaml
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any
 
 CONFIG_PATH = Path(__file__).parent.parent.parent / "models.yaml"
 
@@ -18,7 +18,6 @@ class ModelConfig:
     def _load_config(self):
         print(f"--- [DEBUG] Looking for config at: {CONFIG_PATH.absolute()} ---")
         if not CONFIG_PATH.exists():
-            # Если файла нет, используем хардкод-фоллбэк
             print(f"Warning: {CONFIG_PATH} not found. Using defaults.")
             self._config = {
                 "default": {
@@ -33,7 +32,7 @@ class ModelConfig:
         with open(CONFIG_PATH, "r", encoding="utf-8") as f:
             self._config = yaml.safe_load(f)
 
-    def get_task_config(self, task_name: str) -> Dict[str, Any]:
+    def get_task_config(self, task_name: str) -> dict[str, Any]:
         """
         Возвращает конфиг {provider, model, temperature} для задачи.
         Если задачи нет в конфиге, возвращает default.

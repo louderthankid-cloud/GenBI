@@ -1,7 +1,6 @@
 import json
 from sqlalchemy import Engine, text, inspect
 from sqlalchemy.ext.asyncio import AsyncEngine
-from typing import Dict, Any
 import re
 
 from ..db import registry

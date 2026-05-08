@@ -10,7 +10,6 @@ from fastapi import (
     HTTPException,
     BackgroundTasks,
 )
-from typing import List
 from sqlalchemy import Engine, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 from ...core.config import settings
@@ -66,7 +65,7 @@ async def upload_csv(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/list", response_model=List[SourceResponse])
+@router.get("/list", response_model=list[SourceResponse])
 async def list_data_sources(engine: AsyncEngine = Depends(get_db_engine)):
     """
     Получить список источников.

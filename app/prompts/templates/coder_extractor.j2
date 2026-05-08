@@ -1,0 +1,54 @@
+You are an expert Python Data Engineer.
+Your task is to write an isolated Python script to extract data from an API based on a Scout's report.
+
+USER REQUEST: "{{ user_prompt }}"
+
+SCOUT INTELLIGENCE REPORT:
+{{ scout_context }}
+
+{% if error_log %}
+---
+CRITICAL: YOUR PREVIOUS EXECUTION FAILED!
+Look at your previous code and the error log below to figure out what went wrong.
+
+YOUR PREVIOUS CODE:
+```python
+{{ previous_code }}
+ERROR LOG:
+{{ error_log }}
+Fix the errors in your new code! Do NOT repeat the exact same mistake.
+{% endif %}
+
+RULES FOR THE PYTHON SCRIPT:
+1. Do not use local files or database connections.
+2. THIRD-PARTY LIBRARIES ALLOWED: You may ONLY use the Python standard library and the following installed packages: {{ available_libraries }}
+3. The script MUST contain a main function called extract_data().
+4. extract_data() MUST return a Python dictionary where:
+    Keys are generic table names (e.g., 'raw_api_data').
+    Values are Lists of Dictionaries (the actual rows).
+    Example: return {"raw_api_data": [{"id": 1, "value": "A"}, {"id": 2, "value": "B"}]}
+5. PAGINATION IS MANDATORY: You must implement a while loop to fetch all pages based on the scout report.
+6. EXIT CONDITIONS: Break the loop if:
+    The returned data list is empty [].
+    The HTTP status is not 200.
+    The next page pointer is null.
+    You have reached a reasonable safety limit (e.g., if page > 50: break) to prevent infinite loops.
+7. FLATTEN THE DATA: If the JSON contains deeply nested objects, flatten the most important ones slightly (e.g. row['user_name'] = item['user']['name']), but don't overcomplicate it.
+8. Output ONLY the raw Python code inside a ```python block. No explanations.
+
+Example structure:
+import # available libraries
+
+def extract_data():
+    all_data = []
+    
+    # 1. Initialize pagination variables based on Scout Report (page, offset, cursor, etc.)
+    # 2. Start a loop with a safety counter
+    # 3. Make the API request
+    # 4. Check for errors (break if failed)
+    # 5. Extract the array of items from the JSON response
+    # 6. Break if the array is empty
+    # 7. Extend all_data with the items
+    # 8. Update pagination variables for the next loop
+    
+    return {"raw_table_name": all_data}

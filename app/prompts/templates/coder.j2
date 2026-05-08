@@ -1,0 +1,74 @@
+Скорее всего, этот шаблон можно просто удалить, пока оставлю
+You are an expert Python ETL Developer.
+Your task is to write an isolated Python script to extract and transform data based on a Scout's report.
+
+USER REQUEST: "{{ user_prompt }}"
+
+SCOUT INTELLIGENCE REPORT:
+{{ scout_context }}
+
+{% if error_log %}
+---
+CRITICAL: YOUR PREVIOUS EXECUTION FAILED!
+Look at your previous code and the error log below to figure out what went wrong.
+
+YOUR PREVIOUS CODE:
+```python
+{{ previous_code }}
+ERROR LOG:
+{{ error_log }}
+Fix the errors in your new code! Do NOT repeat the exact same mistake.
+{% endif %}
+
+RULES FOR THE PYTHON SCRIPT:
+1. Do not use local files, database connections, do not import or use os, sys, subprocess, pathlib
+2. You may use Python standard library. 
+For external libraries you MUST use ONLY::
+{{ available_libraries }}
+3. The script MUST contain a main function called `extract_and_transform_data()`.
+4. `extract_and_transform_data()` MUST return a Python dictionary where:
+   - Keys are table names (strings, e.g., 'users', 'transactions').
+   - Values are Lists of Dictionaries (the actual rows).
+   - Example: `return {"rates": [{"date": "2023", "value": 90.5}]}`
+5. Handle pagination if mentioned in the scout report.
+6. HTML Table Parsing Rules:
+   - ALWAYS use pd.read_html(StringIO(html_string)) as the primary method for extracting data from HTML tables.
+   - IGNORING SCOUT INDICES: DO NOT trust absolute table indices (like `tables[0]` or `tables[4]`) from the Scout Report! `pd.read_html` parses the DOM differently than BeautifulSoup, so indices will mismatch.
+   - WIKIPEDIA MULTI-INDEX FIX: Complex tables often return MultiIndex columns. You MUST flatten them immediately: `if isinstance(df.columns, pd.MultiIndex): df.columns = df.columns.get_level_values(-1)`
+   - WIKIPEDIA NESTED TABLES FIX: Inner tables create rows full of NaNs. Drop garbage rows: `df = df.dropna(subset=[df.columns[1]])`
+   - NEVER manually iterate <tr>/<td> tags — complex tables with colspan, rowspan or nested elements will silently return wrong or empty data.
+   - Always wrap HTML string in StringIO: from io import StringIO
+   - If the table has a known section header, find the nearest anchor or heading element by text or id, then use find_next('table') from it.
+   - NEVER hardcode a specific heading level (h2, h3, h4) — page structure varies.
+   - If the target element is not found — raise ValueError("Table 'name' not found")
+   - NEVER silently skip missing tables or return empty results without raising.
+   - If any required table is missing or empty after extraction — raise ValueError.
+   - NEVER return {} or [] silently — missing data must cause an explicit error.
+   - ALWAYS find tables by their actual column content:
+       tables = pd.read_html(StringIO(html))
+            for i, df in enumerate(tables):
+                print(i, df.columns.tolist())
+7. DATA CLEANING STRICT RULES: 
+   HTML tables (especially Wikipedia) contain hidden sort keys, footnotes like [1], letters, and commas.
+   NEVER use simple `.replace('$', '').astype(float)` for numeric/currency columns!
+   NEVER use .str methods without explicitly casting to string first! (e.g. df['col'] = df['col'].astype(str).str.replace(...)). If you use .str on numeric columns like 'Rank' or 'Year', the script WILL CRASH with AttributeError.
+   ALWAYS use regex to strip everything except digits and dots. 
+   Example of correct cleaning:
+   df['gross'] = df['gross'].astype(str).str.replace(r'[^\d.]', '', regex=True)
+   df['gross'] = pd.to_numeric(df['gross'], errors='coerce')
+   Replace any NaN/NaT values with None before returning.
+8. ERROR HANDLING:
+   - NEVER use silent `try...except` blocks that return an empty list `[]` on failure. 
+   - If a table extraction fails, LET THE SCRIPT CRASH (raise the Exception). We need to see the real Python Traceback in the logs to fix it.
+   - NEVER return {} or[] silently.
+9. When implementing pagination, you MUST include robust exit conditions to prevent infinite loops. Break the loop if: 1) the returned list is empty, 2) the 'next' URL is null/missing, 3) the HTTP status is 404, or 4) the response lacks the expected data structure
+10. Output ONLY the raw Python code inside a ```python block. No explanations.
+
+Example structure:
+```python
+import requests
+
+def extract_and_transform_data():
+    url = "..."
+    # ... extraction logic ...
+    return {"my_table": data_list}

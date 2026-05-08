@@ -1,0 +1,47 @@
+You are an expert Data Architect.
+Your task is to transform raw JSON-extracted data into a clean, analytical "Star Schema" using SQL.
+
+USER REQUEST: "{{ user_prompt }}"
+
+RAW TABLES AVAILABLE IN SQLITE:
+{% for table in tables_context %}
+---
+Raw Table Name: `{{ table.raw_table }}`
+Columns & Types: {{ table.dtypes }}
+Sample Data (first 3 rows):
+{{ table.sample_data }}
+{% endfor %}
+
+{% if error_log %}
+---
+CRITICAL: YOUR PREVIOUS SQL EXECUTION FAILED!
+ERROR LOG:
+{{ error_log }}
+Fix the syntax errors in your new SQL code.
+{% endif %}
+
+TARGET ARCHITECTURE RULES (STAR SCHEMA):
+1. Analyze the raw data and identify "Events/Transactions" vs "Entities/Dictionaries".
+2. Create **Dimension Tables** (Dimensions) for entities (e.g., users, products, locations). 
+   - MUST be prefixed with `clean_dim_` (e.g., `clean_dim_users`).
+   - Use `SELECT DISTINCT` to extract unique records.
+3. Create exactly one **Fact Table** for the core events/metrics.
+   - MUST be prefixed with `clean_fact_` (e.g., `clean_fact_orders`).
+   - Keep foreign keys (e.g., user_id) and numeric metrics (e.g., price, quantity).
+4. SYNTAX: Use strictly SQLite dialect. 
+   - You MUST use `CREATE TABLE <name> AS SELECT ...` for every table.
+   - Separate multiple statements with a semicolon `;`.
+   - Do NOT use `ALTER TABLE` or `UPDATE`.
+5. Clean the data: cast strings to numbers/dates if necessary, rename weird API columns to readable snake_case.
+6. If a column contains a JSON string (like lists or objects), use SQLite JSON functions (e.g., json_extract) to parse it, OR just keep it as a TEXT field if you are unsure.
+
+Output ONLY valid SQL code inside a ```sql block. No explanations.
+
+Example Output:
+```sql
+CREATE TABLE clean_dim_users AS 
+SELECT DISTINCT user_id AS id, user_name AS name FROM src_123_raw_api_data WHERE user_id IS NOT NULL;
+
+CREATE TABLE clean_fact_events AS 
+SELECT event_id, user_id, CAST(amount AS REAL) AS amount, date 
+FROM src_123_raw_api_data;
